@@ -14,6 +14,10 @@ class BootCompletedReceiver : BroadcastReceiver() {
         if (action == Intent.ACTION_BOOT_COMPLETED || action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             CallSyncWorker.ensurePeriodicScheduled(context)
             CallSyncWorker.enqueueImmediate(context)
+            val app = context.applicationContext as com.restpro.caller.RestProCallerApp
+            if (app.keystoreManager.loadPairing() != null) {
+                PersistentConnectionService.start(context)
+            }
         }
     }
 }

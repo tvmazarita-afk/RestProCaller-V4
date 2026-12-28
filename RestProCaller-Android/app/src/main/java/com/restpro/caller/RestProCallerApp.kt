@@ -35,5 +35,8 @@ class RestProCallerApp : Application() {
         networkMonitor.start()
         CallSyncWorker.ensurePeriodicScheduled(this)
         CallSyncWorker.enqueueImmediate(this)
+        if (keystoreManager.loadPairing() != null) {
+            com.restpro.caller.service.PersistentConnectionService.start(this)
+        }
     }
 }
