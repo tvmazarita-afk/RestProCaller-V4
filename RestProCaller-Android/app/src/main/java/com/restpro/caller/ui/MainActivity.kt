@@ -58,9 +58,9 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.restpro.caller.R
-import com.restpro.caller.network.DiscoveredSafeGuardServer
+import com.restpro.caller.network.DiscoveredRestProServer
 import com.restpro.caller.ui.theme.BrandConfig
-import com.restpro.caller.ui.theme.SafeGuardCallerTheme
+import com.restpro.caller.ui.theme.RestProCallerTheme
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            SafeGuardCallerTheme {
+            RestProCallerTheme {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     val state by viewModel.uiState.collectAsState()
                     val pendingCalls by viewModel.pendingCallsCount.collectAsState()
@@ -213,14 +213,14 @@ private fun BrandLogoBadge() {
 private fun FirstRunSetupScreen(
     modifier: Modifier,
     state: MainUiState,
-    discovered: List<DiscoveredSafeGuardServer>,
+    discovered: List<DiscoveredRestProServer>,
     onRequestScreeningRole: () -> Unit,
     onOpenNotificationAccess: () -> Unit,
     onOpenBatterySettings: () -> Unit,
     onRequestPostNotifications: () -> Unit,
     onNextToPairing: () -> Unit,
     onBackToPermissions: () -> Unit,
-    onSelectServer: (DiscoveredSafeGuardServer) -> Unit,
+    onSelectServer: (DiscoveredRestProServer) -> Unit,
     onHostChange: (String) -> Unit,
     onLabelChange: (String) -> Unit,
     onCodeChange: (String) -> Unit,
