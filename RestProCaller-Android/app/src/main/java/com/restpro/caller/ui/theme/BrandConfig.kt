@@ -1,15 +1,15 @@
-package com.restpro.caller.ui.theme
+package com.safeguard.caller.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
 /**
  * ملف الهوية البصرية المركزي.
- * عند توفر شعار وألوان RestPro الرسمية، عدّل القيم هنا وملف res/drawable/ic_restpro_logo.xml
+ * عند توفر شعار وألوان SafeGuard الرسمية، عدّل القيم هنا وملف res/drawable/ic_safeguard_logo.xml
  * وres/values/colors.xml فقط دون إعادة برمجة شاشات التطبيق.
  */
 object BrandConfig {
-    const val APP_TITLE = "RestPro"
-    const val CONNECTED_HEADLINE = "متصل بنظام RestPro"
+    const val APP_TITLE = "SafeGuard"
+    const val CONNECTED_HEADLINE = "متصل بنظام SafeGuard"
 
     val Primary = Color(0xFF0F766E)
     val PrimaryDark = Color(0xFF115E59)
