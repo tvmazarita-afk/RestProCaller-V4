@@ -58,9 +58,9 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.restpro.caller.R
-import com.restpro.caller.network.DiscoveredRestProServer
+import com.restpro.caller.network.DiscoveredSafeGuardServer
 import com.restpro.caller.ui.theme.BrandConfig
-import com.restpro.caller.ui.theme.RestProCallerTheme
+import com.restpro.caller.ui.theme.SafeGuardCallerTheme
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            RestProCallerTheme {
+            SafeGuardCallerTheme {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     val state by viewModel.uiState.collectAsState()
                     val pendingCalls by viewModel.pendingCallsCount.collectAsState()
@@ -213,14 +213,14 @@ private fun BrandLogoBadge() {
 private fun FirstRunSetupScreen(
     modifier: Modifier,
     state: MainUiState,
-    discovered: List<DiscoveredRestProServer>,
+    discovered: List<DiscoveredSafeGuardServer>,
     onRequestScreeningRole: () -> Unit,
     onOpenNotificationAccess: () -> Unit,
     onOpenBatterySettings: () -> Unit,
     onRequestPostNotifications: () -> Unit,
     onNextToPairing: () -> Unit,
     onBackToPermissions: () -> Unit,
-    onSelectServer: (DiscoveredRestProServer) -> Unit,
+    onSelectServer: (DiscoveredSafeGuardServer) -> Unit,
     onHostChange: (String) -> Unit,
     onLabelChange: (String) -> Unit,
     onCodeChange: (String) -> Unit,
@@ -242,7 +242,7 @@ private fun FirstRunSetupScreen(
             Column {
                 Text(BrandConfig.APP_TITLE, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text(
-                    if (state.setupStep == SetupStep.PERMISSIONS) "الخطوة 1 من 2: تجهيز الصلاحيات" else "الخطوة 2 من 2: الربط بكمبيوتر RestPro",
+                    if (state.setupStep == SetupStep.PERMISSIONS) "الخطوة 1 من 2: تجهيز الصلاحيات" else "الخطوة 2 من 2: الربط بكمبيوتر SafeGuard",
                     style = MaterialTheme.typography.bodySmall,
                     color = BrandConfig.OnSurfaceMuted
                 )
@@ -290,7 +290,7 @@ private fun FirstRunSetupScreen(
             val session = state.activeSession
             if (session == null) {
                 if (discovered.isNotEmpty()) {
-                    Text("أجهزة RestPro المكتشفة تلقائيًا:", fontWeight = FontWeight.SemiBold)
+                    Text("أجهزة SafeGuard المكتشفة تلقائيًا:", fontWeight = FontWeight.SemiBold)
                     discovered.forEach { server ->
                         OutlinedButton(onClick = { onSelectServer(server) }, modifier = Modifier.fillMaxWidth()) {
                             Text("${server.serviceName} (${server.host}:${server.port})")
@@ -307,7 +307,7 @@ private fun FirstRunSetupScreen(
                 OutlinedTextField(
                     value = state.manualHostInput,
                     onValueChange = onHostChange,
-                    label = { Text("عنوان IP ومنفذ كمبيوتر RestPro") },
+                    label = { Text("عنوان IP ومنفذ كمبيوتر SafeGuard") },
                     placeholder = { Text("192.168.1.50:8443") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -356,7 +356,7 @@ private fun FirstRunSetupScreen(
                                 }
                             }
                         } else {
-                            Text("تم التأكيد على الهاتف. بانتظار موافقة RestPro Desktop...", textAlign = TextAlign.Center)
+                            Text("تم التأكيد على الهاتف. بانتظار موافقة SafeGuard Desktop...", textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -429,7 +429,7 @@ private fun ConnectedLockedScreen(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             BrandLogoBadge()
             Column(Modifier.weight(1f)) {
-                Text("RestPro", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = BrandConfig.OnSurface)
+                Text("SafeGuard", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = BrandConfig.OnSurface)
                 Text("لوحة متابعة الهاتف", style = MaterialTheme.typography.bodySmall, color = BrandConfig.OnSurfaceMuted)
             }
             Card(colors = CardDefaults.cardColors(containerColor = if (state.connectionStatus == ConnectionStatus.CONNECTED) Color(0xFFE8F7EF) else Color(0xFFFFF4E5))) {
@@ -439,7 +439,7 @@ private fun ConnectedLockedScreen(
 
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = BrandConfig.Primary)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("متصل بنظام RestPro", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                Text("متصل بنظام SafeGuard", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
                 StatusLine("الكمبيوتر المرتبط", state.pairing?.serverName ?: "—", Color.White)
                 StatusLine("آخر مزامنة ناجحة", lastSyncLabel, Color.White)
             }
@@ -522,7 +522,7 @@ private fun ConnectedLockedScreen(
 
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White)) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("حالة خدمات RestPro", fontWeight = FontWeight.Bold, color = BrandConfig.OnSurface)
+                Text("حالة خدمات SafeGuard", fontWeight = FontWeight.Bold, color = BrandConfig.OnSurface)
                 StatusLine("استقبال المكالمات", if (state.remoteConfig.callsEnabled && state.permissionHealth.hasCallScreeningRole) "مفعّل" else "متوقف أو يحتاج صلاحية", if (state.remoteConfig.callsEnabled && state.permissionHealth.hasCallScreeningRole) BrandConfig.Success else BrandConfig.Warning)
                 StatusLine("استقبال التحويلات", if (state.remoteConfig.transfersEnabled && state.permissionHealth.hasNotificationAccess) "مفعّل" else "متوقف أو يحتاج صلاحية", if (state.remoteConfig.transfersEnabled && state.permissionHealth.hasNotificationAccess) BrandConfig.Success else BrandConfig.Warning)
             }
