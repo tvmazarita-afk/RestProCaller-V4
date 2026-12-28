@@ -5,10 +5,10 @@ import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.restpro.caller.BuildConfig
-import com.restpro.caller.SafeGuardCallerApp
+import com.restpro.caller.RestProCallerApp
 import com.restpro.caller.data.local.DiagnosticEventEntity
 import com.restpro.caller.network.ApiResult
-import com.restpro.caller.network.DiscoveredSafeGuardServer
+import com.restpro.caller.network.DiscoveredRestProServer
 import com.restpro.caller.network.PairingConfirmRequest
 import com.restpro.caller.network.PairingInitiateRequest
 import com.restpro.caller.security.DeviceRemoteConfig
@@ -63,7 +63,7 @@ data class MainUiState(
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val app = application as SafeGuardCallerApp
+    private val app = application as RestProCallerApp
     private val keystore = app.keystoreManager
     private val api = app.apiClient
     private val dao = app.database.callDao()
@@ -92,7 +92,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val recentDiagnostics: StateFlow<List<DiagnosticEventEntity>> = dao.observeRecentDiagnostics()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val discoveredServers: StateFlow<List<DiscoveredSafeGuardServer>> = app.mdnsDiscovery.servers
+    val discoveredServers: StateFlow<List<DiscoveredRestProServer>> = app.mdnsDiscovery.servers
 
     init {
         refreshAllState(triggerSync = true)
@@ -178,7 +178,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.value = _uiState.value.copy(deviceLabelInput = value)
     }
 
-    fun selectDiscoveredServer(server: DiscoveredSafeGuardServer) {
+    fun selectDiscoveredServer(server: DiscoveredRestProServer) {
         val hostPort = "${server.host}:${server.port}"
         keystore.setManualServerHost(hostPort)
         _uiState.value = _uiState.value.copy(
