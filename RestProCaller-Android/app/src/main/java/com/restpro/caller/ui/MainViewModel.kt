@@ -5,10 +5,10 @@ import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.restpro.caller.BuildConfig
-import com.restpro.caller.RestProCallerApp
+import com.restpro.caller.SafeGuardCallerApp
 import com.restpro.caller.data.local.DiagnosticEventEntity
 import com.restpro.caller.network.ApiResult
-import com.restpro.caller.network.DiscoveredRestProServer
+import com.restpro.caller.network.DiscoveredSafeGuardServer
 import com.restpro.caller.network.PairingConfirmRequest
 import com.restpro.caller.network.PairingInitiateRequest
 import com.restpro.caller.security.DeviceRemoteConfig
@@ -63,7 +63,7 @@ data class MainUiState(
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val app = application as RestProCallerApp
+    private val app = application as SafeGuardCallerApp
     private val keystore = app.keystoreManager
     private val api = app.apiClient
     private val dao = app.database.callDao()
@@ -92,7 +92,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val recentDiagnostics: StateFlow<List<DiagnosticEventEntity>> = dao.observeRecentDiagnostics()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val discoveredServers: StateFlow<List<DiscoveredRestProServer>> = app.mdnsDiscovery.servers
+    val discoveredServers: StateFlow<List<DiscoveredSafeGuardServer>> = app.mdnsDiscovery.servers
 
     init {
         refreshAllState(triggerSync = true)
@@ -178,7 +178,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.value = _uiState.value.copy(deviceLabelInput = value)
     }
 
-    fun selectDiscoveredServer(server: DiscoveredRestProServer) {
+    fun selectDiscoveredServer(server: DiscoveredSafeGuardServer) {
         val hostPort = "${server.host}:${server.port}"
         keystore.setManualServerHost(hostPort)
         _uiState.value = _uiState.value.copy(
@@ -214,7 +214,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     else -> ConnectionStatus.DISCONNECTED
                 },
                 statusMessage = when {
-                    outcome.revoked -> "تم إلغاء الربط بأمر من كمبيوتر RestPro"
+                    outcome.revoked -> "تم إلغاء الربط بأمر من كمبيوتر SafeGuard"
                     outcome.connected && (outcome.callsDelivered > 0 || outcome.transfersDelivered > 0) ->
                         "تم إرسال ${outcome.callsDelivered} مكالمة و${outcome.transfersDelivered} تحويل"
                     outcome.connected -> "متصل ومحدّث مع ${currentPairing.serverName}"
@@ -231,12 +231,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun initiatePairing() {
         // منع إنشاء اقتران بديل طالما يوجد اقتران قائم
         if (keystore.loadPairing() != null) {
-            _uiState.value = _uiState.value.copy(errorMessage = "الهاتف مقترن بالفعل بنظام RestPro.")
+            _uiState.value = _uiState.value.copy(errorMessage = "الهاتف مقترن بالفعل بنظام SafeGuard.")
             return
         }
 
         val baseUrl = resolveTargetBaseUrl() ?: run {
-            _uiState.value = _uiState.value.copy(errorMessage = "أدخل عنوان IP ومنفذ كمبيوتر RestPro أو اختره من البحث التلقائي.")
+            _uiState.value = _uiState.value.copy(errorMessage = "أدخل عنوان IP ومنفذ كمبيوتر SafeGuard أو اختره من البحث التلقائي.")
             return
         }
         val code = _uiState.value.pairingCodeInput.trim()
@@ -269,7 +269,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             ) {
                 _uiState.value = _uiState.value.copy(
                     isBusy = false,
-                    errorMessage = "إصدار بروتوكول RestPro غير متوافق؛ المطلوب API v2.0 مع حالة خادم وserverId صحيحين."
+                    errorMessage = "إصدار بروتوكول SafeGuard غير متوافق؛ المطلوب API v2.0 مع حالة خادم وserverId صحيحين."
                 )
                 return@launch
             }
@@ -288,7 +288,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     if (data.serverId != health.serverId || data.serverId.isBlank()) {
                         _uiState.value = _uiState.value.copy(
                             isBusy = false,
-                            errorMessage = "هوية الخادم في استجابة الاقتران لا تطابق خادم RestPro الذي تم فحصه."
+                            errorMessage = "هوية الخادم في استجابة الاقتران لا تطابق خادم SafeGuard الذي تم فحصه."
                         )
                         return@launch
                     }
@@ -350,7 +350,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         _uiState.value = _uiState.value.copy(
                             isBusy = false,
                             activeSession = session.copy(phoneConfirmed = true),
-                            statusMessage = "تم التأكيد على الهاتف. بانتظار موافقة كمبيوتر RestPro..."
+                            statusMessage = "تم التأكيد على الهاتف. بانتظار موافقة كمبيوتر SafeGuard..."
                         )
                         pollUntilPcApproves(session)
                     }
